@@ -1,0 +1,15 @@
+# הדבק ב-TrueNAS: Apps -> Discover Apps -> Custom App -> Install via YAML
+# החלף POOL בשם המאגר שלך, ומלא את שלושת הסודות.
+services:
+  tnwatch:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "pip install --no-cache-dir websockets && python -u tnwatch.py /data/config.json"
+    environment:
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
+      TRUENAS_API_KEY: ""
+    volumes:
+      - /mnt/POOL/apps/tnwatch/app:/app:ro     # כאן יושב tnwatch.py
+      - /mnt/POOL/apps/tnwatch/data:/data      # כאן config.json ו-state.json
