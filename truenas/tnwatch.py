@@ -161,8 +161,13 @@ class Agent:
             return ok, str(d)
         if k == "app_upgrade":
             res = []
+            custom = {a["name"]: a.get("custom_app") for a in self.nas.call("app.query")}
             for name in arg:
-                ok, d = self.nas.job("app.upgrade", [name])
+                # אפליקציית custom מתעדכנת במשיכת תמונות חדשות; אפליקציית קטלוג - ב-app.upgrade
+                if custom.get(name):
+                    ok, d = self.nas.job("app.pull_images", [name, {"redeploy": True}])
+                else:
+                    ok, d = self.nas.job("app.upgrade", [name])
                 res.append(f"{'✅' if ok else '⚠️'} {name}: {d}")
             return all(r.startswith("✅") for r in res), "\n".join(res)
         if k == "app_restart":
@@ -269,19 +274,20 @@ class Agent:
 
     def check_updates(self):
         try:
-            u = self.nas.call("update.check_available")
+            u = self.nas.call("update.status")      # 25.10: new_version הוא null כשאין עדכון
         except Exception as e:  # noqa
             log.warning("update check failed: %s", e)
             u = {}
-        if u.get("status") == "AVAILABLE":
-            ver = u.get("version", "?")
+        nv = (u.get("status") or {}).get("new_version")
+        if nv:
+            ver = nv.get("version") or nv.get("train") or "?"
             if self.state.get("sys_update_seen") != ver:
                 self.state["sys_update_seen"] = ver
                 self.save()
                 self.tg.send(f"🆙 עדכון מערכת ל-TrueNAS זמין: {ver}\nלהתקין? (אחרי ההתקנה אבקש אישור נפרד לאתחול)",
                              self.offer("sys_update", "", f"עדכון TrueNAS ל-{ver}"))
-        up = sorted(f"{a['name']} → {a.get('latest_version', '?')}" for a in self.nas.call("app.query")
-                    if a.get("upgrade_available"))
+        up = sorted(f"{a['name']} → {a.get('latest_version') or 'תמונה חדשה'}"
+                    for a in self.nas.call("app.query") if a.get("upgrade_available"))
         digest = hashlib.sha1("|".join(up).encode()).hexdigest()
         if up and self.state.get("apps_digest") != digest:
             self.state["apps_digest"] = digest
