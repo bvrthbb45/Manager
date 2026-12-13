@@ -6,13 +6,18 @@
   "approval_ttl_hours": 24,
   "heartbeat_url": "",
   "ai_diagnosis": false,
-  "thresholds": { "disk_percent": 90, "memory_percent": 92, "load_per_cpu": 2.0 },
+  "docker_auto": true,
+  "docker_ignore": [],
+  "thresholds": {
+    "disk_percent": 90,
+    "memory_percent": 92,
+    "load_per_cpu": 2.0
+  },
   "services": [
-    { "name": "nginx",       "type": "systemd", "unit": "nginx" },
-    { "name": "האתר שלי",    "type": "http",    "url": "http://127.0.0.1:8080/health" },
-    { "name": "Postgres",    "type": "tcp",     "port": 5432 },
-    { "name": "האפליקציה",   "type": "docker",  "container": "myapp" },
-    { "name": "worker",      "type": "process", "match": "my-worker.py",
-      "restart_cmd": ["systemctl", "restart", "my-worker"] }
+    {
+      "name": "docker (שירות)",
+      "type": "systemd",
+      "unit": "docker"
+    }
   ]
 }

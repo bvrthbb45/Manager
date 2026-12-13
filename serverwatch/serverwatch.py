@@ -235,8 +235,22 @@ class Agent:
         except Exception:
             return ""
 
+    def discover_docker(self):
+        """מוסיף אוטומטית כל קונטיינר דוקר (שלא ברשימת ההתעלמות) כשירות מנוטר."""
+        rc, out = run(["docker", "ps", "-a", "--format", "{{.Names}}"])
+        if rc != 0:
+            return
+        ignore = set(self.cfg.get("docker_ignore", []))
+        for name in out.split():
+            key = f"docker:{name}"
+            if name not in ignore and key not in self.services and \
+                    not any(v.get("container") == name for v in self.services.values()):
+                self.services[key] = {"name": key, "type": "docker", "container": name}
+
     def monitor_once(self):
-        for s in self.services.values():
+        if self.cfg.get("docker_auto", False):
+            self.discover_docker()
+        for s in list(self.services.values()):
             ok, detail = self.check_service(s)
             self.handle_result(s["name"], ok, detail, s)
         self.check_system()
