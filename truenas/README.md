@@ -15,7 +15,13 @@
 | עדכוני אפליקציות | הודעה עם הרשימה → אישור → עדכון |
 | פקודות | `/status` מצב כללי, `/updates` בדיקת עדכונים עכשיו |
 
-## התקנה
+## התקנה מהירה (מומלץ)
+1. הרץ את `python truenas\build_compose.py <כתובת-ה-NAS>` – נוצר `tnwatch-app.yml` עם הסוכן וההגדרות בפנים.
+2. הכנת המשתמש ומפתח ה-API בממשק אפשר לאוטמט עם Claude in Chrome: ראה `chrome-prompt.md`.
+3. מלא בקובץ את שלושת הסודות, הדבק ב-Apps → Custom App → Install via YAML.
+4. (אופציונלי, לפני כן) הרץ `check_api.py` כדי לוודא שה-API תומך בכל השיטות.
+
+## התקנה ידנית (חלופה)
 1. **בוט טלגרם:** @BotFather → `/newbot` → שמור token. שלח הודעה לבוט ופתח `https://api.telegram.org/bot<TOKEN>/getUpdates` כדי לקחת את `chat.id`.
 2. **משתמש ומפתח API ב-TrueNAS:** Credentials → Local Users → צור משתמש `tnwatch` (עם תפקיד Full Admin כדי שיוכל לעדכן; תפקיד Read-Only יאפשר ניטור בלבד, והעדכונים ייכשלו). אחר כך מפתח: פינת המשתמש למעלה → API Keys → Add → שמור את המפתח.
 3. **קבצים:** צור שני datasets/תיקיות, למשל `/mnt/POOL/apps/tnwatch/app` ו-`/mnt/POOL/apps/tnwatch/data`. העתק ל-`app` את `tnwatch.py`, ול-`data` את `config.example.json` בשם `config.json` (עדכן שם את כתובת ה-NAS).
