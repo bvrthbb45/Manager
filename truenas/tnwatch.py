@@ -32,10 +32,10 @@ class Telegram:
         self.base = f"https://api.telegram.org/bot{token}"
         self.chat_id = int(chat_id)
 
-    def call(self, method, timeout=20, **params):
+    def call(self, method, _http_timeout=20, **params):
         req = urllib.request.Request(f"{self.base}/{method}", data=json.dumps(params).encode(),
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=_http_timeout) as r:
             return json.load(r).get("result")
 
     def send(self, text, buttons=None):
@@ -56,7 +56,10 @@ class Telegram:
             log.warning("telegram edit failed (%s)", e)
 
     def updates(self, offset):
-        return self.call("getUpdates", timeout=70, offset=offset, **{"timeout": 50}) or []
+        params = {"timeout": 50, "allowed_updates": ["message", "callback_query"]}
+        if offset is not None:
+            params["offset"] = offset
+        return self.call("getUpdates", _http_timeout=70, **params) or []
 
 
 # ----------------------------------------------------------------- TrueNAS
@@ -173,6 +176,12 @@ class Agent:
         if k == "app_restart":
             st = next((a["state"] for a in self.nas.call("app.query") if a["name"] == arg), "")
             ok, d = self.nas.job("app.start" if st == "STOPPED" else "app.redeploy", [arg])
+            if ok:  # הפקודה הצליחה - מוודאים שהאפליקציה באמת נשארת למעלה
+                time.sleep(15)
+                now = next((a["state"] for a in self.nas.call("app.query") if a["name"] == arg), "?")
+                if now not in ("RUNNING", "DEPLOYING"):
+                    return False, f"הפקודה בוצעה אבל האפליקציה במצב {now}"
+                d = f"{d} (מצב: {now})"
             return ok, str(d)
         if k == "reboot":
             try:
