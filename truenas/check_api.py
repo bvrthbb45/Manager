@@ -16,7 +16,7 @@ import sys
 from websockets.sync.client import connect
 
 READ_ONLY = ["core.ping", "system.boot_id", "pool.query", "app.query", "alert.list",
-             "update.check_available", "core.get_jobs"]
+             "update.status", "core.get_jobs"]
 ARGS = {"core.get_jobs": [[["id", "=", 0]]]}
 
 
@@ -28,6 +28,7 @@ def main():
     ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
     ws = connect(sys.argv[1], ssl=ctx, open_timeout=15, max_size=None)
     n = 0
+    # (החיבור נסגר ביציאת התהליך; אין צורך ב-context manager בסקריפט קצר)
 
     def rpc(method, params=None):
         nonlocal n

@@ -353,7 +353,9 @@ class Agent:
                 for u in self.tg.updates(offset):
                     offset = u["update_id"] + 1
                     if "callback_query" in u:
-                        self.on_callback(u["callback_query"])
+                        # בחוט נפרד: פעולה ארוכה (עדכון מערכת) לא תחסום קריאת לחיצות והודעות
+                        threading.Thread(target=self.on_callback, args=(u["callback_query"],),
+                                         daemon=True).start()
                     elif "message" in u:
                         self.on_message(u["message"])
             except Exception as e:  # noqa
@@ -361,6 +363,11 @@ class Agent:
                 time.sleep(5)
 
     def run(self):
+        try:  # בדיקת טוקן ברורה בהפעלה, במקום כשל שקט
+            self.tg.call("getMe")
+        except Exception as e:  # noqa
+            sys.exit(f"טלגרם דחה את הטוקן ({e}). בדוק ש-TELEGRAM_BOT_TOKEN הוא הטוקן מ-BotFather "
+                     "(123456789:AAH...) ולא מפתח ה-API של TrueNAS (1-...).")
         self.tg.send("👋 TNWatch התחיל לנטר את ה-TrueNAS. שלח /status לבדיקה.")
         threading.Thread(target=self.poll_loop, daemon=True).start()
         last_upd = 0
