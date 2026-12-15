@@ -1,0 +1,13 @@
+{
+  "truenas_url": "wss://192.168.1.10/api/current",
+  "verify_tls": false,
+  "check_interval_seconds": 60,
+  "fail_threshold": 2,
+  "remind_minutes": 30,
+  "update_check_hours": 6,
+  "approval_ttl_hours": 24,
+  "alert_min_level": "WARNING",
+  "pool_capacity_percent": 85,
+  "ignore_apps": [],
+  "heartbeat_url": ""
+}

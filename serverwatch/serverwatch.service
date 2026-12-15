@@ -1,0 +1,13 @@
+[Unit]
+Description=ServerWatch - server monitoring agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/serverwatch/serverwatch.py /etc/serverwatch/config.json
+EnvironmentFile=/etc/serverwatch/env
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+# הקובץ הזה נוצר ע"י build_compose.py ואחרי מילוי מכיל סודות (טוקן טלגרם, מפתח API) - לעולם לא לעלות ל-git
+truenas/tnwatch-app.yml
+truenas/secrets.env
+__pycache__/
